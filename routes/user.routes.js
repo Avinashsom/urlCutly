@@ -2,13 +2,24 @@ import express from 'express';
 import { db } from "../db/index.js"
 import { userTable } from "../models/index.js"
 import { randomBytes, createHmac } from 'crypto'
+import { signupPostRequestBodySchema } from "../validations/request.validation.js"
+import { error } from 'console';
 
 const router = express.Router();
 
 
 router.post("/signup", async (req,res) => {
 
-    const {firstname,lastname,email,password} = req.body
+    const validationResult = await signupPostRequestBodySchema.safeParseAsync(req.body)
+
+
+    if(validationResult.error) {
+        return res.status(400).json({
+            error: validationResult.error.message
+        })
+    }
+
+    const {firstname,lastname,email,password} = validationResult.data
 
     const [existedUser] = await db
     .select({
