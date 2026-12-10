@@ -15,7 +15,7 @@ router.post("/signup", async (req,res) => {
 
     if(validationResult.error) {
         return res.status(400).json({
-            error: validationResult.error.message
+            error: validationResult.error.format()
         })
     }
 
