@@ -1,8 +1,9 @@
 import express from 'express';
 import db from "../db/index.js"
 import {usersTable}  from "../models/index.js"
-import { randomBytes, createHmac } from 'crypto'
+import { eq } from 'drizzle-orm';
 import { signupPostRequestBodySchema } from "../validations/request.validation.js"
+import { hashedPasswordWithSalt } from "../utils/hash.js"
 
 const router = express.Router();
 
@@ -33,8 +34,8 @@ router.post("/signup", async (req,res) => {
         })
     }
 
-    const salt = randomBytes(256).toString('hex');
-    const hashedPassword = createHmac('sha256', salt).update(password).digest('hex')
+    //we hased password with utils
+    const {salt, password: hashedPassword} = hashedPasswordWithSalt(password)
 
     const [user] = await db
     .insert(usersTable)
