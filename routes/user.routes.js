@@ -1,9 +1,8 @@
 import express from 'express';
-import { db } from "../db/index.js"
-import { userTable } from "../models/index.js"
+import db from "../db/index.js"
+import {usersTable}  from "../models/index.js"
 import { randomBytes, createHmac } from 'crypto'
 import { signupPostRequestBodySchema } from "../validations/request.validation.js"
-import { error } from 'console';
 
 const router = express.Router();
 
@@ -23,10 +22,10 @@ router.post("/signup", async (req,res) => {
 
     const [existedUser] = await db
     .select({
-        id: userTable.id
+        id: usersTable.id
     })
-    .from(userTable)
-    .where(eq(userTable.email, email));
+    .from(usersTable)
+    .where(eq(usersTable.email, email));
 
     if(existedUser){
         return res.status(400).json({
@@ -38,14 +37,14 @@ router.post("/signup", async (req,res) => {
     const hashedPassword = createHmac('sha256', salt).update(password).digest('hex')
 
     const [user] = await db
-    .insert(userTable)
+    .insert(usersTable)
     .values({
         email,
         firstname,
         lastname,
         salt,
         password: hashedPassword
-    }).returning({ id: userTable.id})
+    }).returning({ id: usersTable.id})
 
     return res.status(201).json({
         message: "User registered successfully",
@@ -55,3 +54,5 @@ router.post("/signup", async (req,res) => {
     })
 
 })
+
+export default router
