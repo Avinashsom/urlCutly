@@ -3,7 +3,8 @@ import express from 'express';
 import { signupPostRequestBodySchema, loginPostRequestBodySchema } from "../validations/request.validation.js"
 import { hashedPasswordWithSalt } from "../utils/hash.js"
 import { getUserByEmail } from "../services/user.services.js"
-import { jwt } from 'jsonwebtoken';
+import { createUserToken } from "../utils/token.js"
+import { id } from 'zod/locales';
 
 const router = express.Router();
 
@@ -80,12 +81,7 @@ router.post("/login", async (req, res) => {
             })
     }
 
-    const token = jwt.sign(
-        {
-            id: user.id
-        },
-        process.env.JWT_SECRET,
-    )
+    const token = await createUserToken({id: user.id})
 
     return res.json({ token })
 
