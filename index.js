@@ -18,8 +18,8 @@ app.get('/', (req,res) => {
     return res.json({status: "server is runnig fine"})
 })
 
-app.use(urlRouter)
 app.use("/user", userRouter)
+app.use(urlRouter)
 
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
