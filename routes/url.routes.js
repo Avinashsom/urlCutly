@@ -6,7 +6,7 @@ import {db} from "../models/index.js"
 import {urlsTable} from "../models/url.model.js"
 import { nanoid } from 'zod'
 import { ensureAuthenticated } from "../middlewares/auth.middleware.js"
-import { error } from 'node:console'
+import { and } from 'drizzle-orm'
 
 const router = express.Router()
 
@@ -55,6 +55,20 @@ router.get("/codes",  ensureAuthenticated, async function (req,res) {
         .where(eq(urlsTable.userId, req.user.id))
 
     return res.json({ codes })
+})
+
+
+router.delete("/:id",  ensureAuthenticated, async function (req,res) {
+    const id = req.params.id
+    await db
+        .delete(urlsTable)
+        .where(and(urlsTable.id, id), eq(urlsTable.userId, req.user.id))
+    
+    return res
+        .status(200)
+        .json({
+            deleted: true
+        })
 })
 
 
