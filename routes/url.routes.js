@@ -5,19 +5,15 @@ import {shortenPostRequestBodySchema} from "../validations/request.validation.js
 import {db} from "../models/index.js"
 import {urlsTable} from "../models/url.model.js"
 import { nanoid } from 'zod'
+import { ensureAuthenticated } from "../middlewares/auth.middleware.js"
+import { error } from 'node:console'
 
 const router = express.Router()
 
-router.post("/shorten", async function(req,res) {
+
+// we check user is loggeg in or not ensureAuthenticated middleware
+router.post("/shorten",  ensureAuthenticated,   async function(req,res) {
     
-    const userId = req.user?.id
-
-    if(!userId) {
-        return res
-            .status(401)
-            .json({ error: "you are need to logged In"})
-    }
-
     const validationResult = await shortenPostRequestBodySchema.safeParseAsync(req.body)
 
     if(validationResult.error) {
@@ -49,6 +45,22 @@ router.post("/shorten", async function(req,res) {
             targetURL: result.targetURL
         })
     
+})
+
+
+router.get("/:shortCode", async function (req,res) {
+    const code = req.params.shortCode
+    
+    const [result] = await db.select({
+        targetURL: urlsTable.targetUrl
+    }).from(urlsTable)
+    .where(eq(urlsTable.shortCode, code))
+
+    if(!result) {
+        return res.status(404).json({error: "Invalid URL"})
+    }
+
+    return res.redirect(result.targetURL)
 })
 
 
