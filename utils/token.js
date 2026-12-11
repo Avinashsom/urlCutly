@@ -2,8 +2,8 @@ import jwt from 'jsonwebtoken';
 import {userTokenSchema} from "../validations/token.validation.js"
 
 
-
 const JWT_SECRET = process.env.JWT_SECRET;
+
 
 export async function createUserToken(payload) {
     const validateResult = await userTokenSchema.safeParseAsync(payload)
@@ -20,4 +20,14 @@ export async function createUserToken(payload) {
     )
 
     return token;
+}
+
+
+export function validateUserToken(payload) {
+    try {
+        const payload = jwt.verify(token, JWT_SECRET)
+        return payload;
+    } catch (error) {
+        return null;
+    }
 }
